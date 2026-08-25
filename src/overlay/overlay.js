@@ -94,3 +94,24 @@ function onContextMenu(event) {
   event.preventDefault();
   window.widgetPet.showMenu();
 }
+
+function onResize() {
+  for (const pet of pets) pet.engine.resize(bounds());
+}
+
+async function start() {
+  config = await window.widgetPet.getConfig();
+  syncPets();
+  window.widgetPet.onConfig((next) => {
+    config = next;
+    syncPets();
+  });
+  window.addEventListener('mousedown', onMouseDown);
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mouseup', onMouseUp);
+  window.addEventListener('contextmenu', onContextMenu);
+  window.addEventListener('resize', onResize);
+  requestAnimationFrame(loop);
+}
+
+start();
