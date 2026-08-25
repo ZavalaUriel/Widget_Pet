@@ -94,3 +94,23 @@ function buildClickAction() {
   select.addEventListener('change', commit);
   value.addEventListener('change', commit);
 }
+
+function buildToggle(label, key) {
+  const input = document.createElement('input');
+  input.id = key;
+  input.type = 'checkbox';
+  input.checked = Boolean(config[key]);
+  input.addEventListener('change', () => save({ [key]: input.checked }));
+  return row(label, input);
+}
+
+function buildActions() {
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = 'Cerrar';
+  close.addEventListener('click', () => window.widgetPet.closeSettings());
+  actions.appendChild(close);
+  form.appendChild(actions);
+}
