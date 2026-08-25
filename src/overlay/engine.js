@@ -70,6 +70,22 @@ class PetEngine {
     this.setState('idle', 0.6);
   }
 
+  resize(bounds) {
+    this.bounds = bounds;
+    this.clampToBounds();
+  }
+
+  configure({ size, speed }) {
+    if (size) {
+      // Mantiene los pies en el suelo al cambiar de tamaño.
+      const onGround = this.y >= this.groundY() - 0.5;
+      this.size = size;
+      if (onGround) this.y = this.groundY();
+    }
+    if (speed) this.speed = speed;
+    this.clampToBounds();
+  }
+
   wave() {
     this.setState('wave', 1.2);
   }
