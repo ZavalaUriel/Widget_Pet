@@ -21,6 +21,12 @@ function buildTemplate(state, api) {
     },
     { type: 'separator' },
     { label: 'Ajustes…', click: () => api.openSettings() },
+    {
+      label: 'Iniciar con el sistema',
+      type: 'checkbox',
+      checked: Boolean(state.autostart),
+      click: (item) => api.setAutostart(item.checked)
+    },
     { type: 'separator' },
     { label: 'Salir', click: () => api.quit() }
   ];
