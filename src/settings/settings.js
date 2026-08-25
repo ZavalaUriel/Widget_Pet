@@ -114,3 +114,20 @@ function buildActions() {
   actions.appendChild(close);
   form.appendChild(actions);
 }
+
+async function start() {
+  config = await window.widgetPet.getConfig();
+  buildCount();
+  buildSize();
+  buildSpeed();
+  buildClickAction();
+  buildToggle('Pausar animación', 'paused');
+  buildToggle('Mantener siempre encima', 'alwaysOnTop');
+  buildToggle('Iniciar con el sistema', 'autostart');
+  buildActions();
+  window.widgetPet.onConfig((next) => {
+    config = next;
+  });
+}
+
+start();
