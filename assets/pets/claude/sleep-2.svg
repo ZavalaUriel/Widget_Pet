@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g fill="none" stroke="none">
+    <ellipse cx="24" cy="58" rx="6" ry="3.2" fill="#C4674A"/>
+    <ellipse cx="40" cy="58" rx="6" ry="3.2" fill="#C4674A"/>
+    <ellipse cx="32" cy="45" rx="13" ry="12" fill="#D97757"/>
+    <ellipse cx="32" cy="47" rx="8" ry="7.5" fill="#F2E7DE"/>
+    <ellipse cx="20" cy="50" rx="5.5" ry="3.5" fill="#C4674A"/>
+    <ellipse cx="44" cy="50" rx="5.5" ry="3.5" fill="#C4674A"/>
+    <g transform="translate(0 5.5)">
+      <circle cx="20" cy="17" r="5.5" fill="#C4674A"/>
+      <circle cx="44" cy="17" r="5.5" fill="#C4674A"/>
+      <circle cx="20" cy="17" r="2.5" fill="#E9B39C"/>
+      <circle cx="44" cy="17" r="2.5" fill="#E9B39C"/>
+      <circle cx="32" cy="22" r="14" fill="#D97757"/>
+      <ellipse cx="32" cy="26" rx="9.5" ry="7.5" fill="#F2E7DE"/>
+      <path d="M24.5 19.5 q2.5 -2.5 5 0" stroke="#3D3D3A" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <path d="M34.5 19.5 q2.5 -2.5 5 0" stroke="#3D3D3A" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <path d="M29 27.5 q3 2.5 6 0" stroke="#3D3D3A" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    </g>
+    <text x="46" y="12" font-family="sans-serif" font-size="12" font-weight="700" fill="#8C8C88">z</text>
+  </g>
+</svg>
