@@ -6,6 +6,13 @@ const { Menu } = require('electron');
 function buildTemplate(state, api) {
   return [
     { label: 'Abrir Claude', click: () => api.activate() },
+    {
+      label: 'Pausar animación',
+      type: 'checkbox',
+      checked: Boolean(state.paused),
+      click: (item) => api.setPaused(item.checked)
+    },
+    { type: 'separator' },
     { label: 'Añadir mascota', click: () => api.addPet() },
     {
       label: 'Quitar mascota',
