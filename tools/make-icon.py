@@ -33,14 +33,28 @@ def circle(px, cx, cy, r, color):
                 px[y][x] = blend(px[y][x], edge)
 
 
+def smile(px):
+    # Arco fino: puntos gruesos a lo largo de una parábola.
+    for t in range(0, 101):
+        f = t / 100
+        x = 210 + f * 92
+        y = 322 + (1 - (2 * f - 1) ** 2) * 26
+        circle(px, x, y, 6, DARK)
+
+
 def main():
     px = [[TRANSPARENT for _ in range(SIZE)] for _ in range(SIZE)]
-    circle(px, 160, 150, 52, EAR)
-    circle(px, 352, 150, 52, EAR)
-    circle(px, 256, 260, 190, BG)
-    circle(px, 256, 300, 118, CREAM)
-    circle(px, 212, 230, 26, DARK)
-    circle(px, 300, 230, 26, DARK)
+    circle(px, 118, 122, 62, EAR)
+    circle(px, 394, 122, 62, EAR)
+    circle(px, 118, 122, 30, CREAM)
+    circle(px, 394, 122, 30, CREAM)
+    circle(px, 256, 262, 186, BG)
+    circle(px, 256, 320, 96, CREAM)
+    circle(px, 202, 232, 27, DARK)
+    circle(px, 310, 232, 27, DARK)
+    circle(px, 211, 222, 9, (255, 255, 255, 255))
+    circle(px, 319, 222, 9, (255, 255, 255, 255))
+    smile(px)
 
     raw = b''.join(
         b'\x00' + b''.join(bytes(px[y][x]) for x in range(SIZE)) for y in range(SIZE)
