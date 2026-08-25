@@ -43,3 +43,54 @@ function petAt(x, y) {
   }
   return null;
 }
+
+const DRAG_THRESHOLD = 4; // px: por debajo de esto sigue siendo un clic
+let pressed = null;
+
+function onMouseDown(event) {
+  if (event.button !== 0) return;
+  const pet = petAt(event.clientX, event.clientY);
+  if (!pet) return;
+  pressed = {
+    pet,
+    startX: event.clientX,
+    startY: event.clientY,
+    offsetX: event.clientX - pet.engine.x,
+    offsetY: event.clientY - pet.engine.y,
+    dragging: false
+  };
+}
+
+function onMouseMove(event) {
+  if (pressed) {
+    const dx = event.clientX - pressed.startX;
+    const dy = event.clientY - pressed.startY;
+    if (!pressed.dragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+      pressed.dragging = true;
+      pressed.pet.engine.beginDrag();
+    }
+    if (pressed.dragging) {
+      pressed.pet.engine.dragTo(event.clientX - pressed.offsetX, event.clientY - pressed.offsetY);
+    }
+    return;
+  }
+  setInteractive(Boolean(petAt(event.clientX, event.clientY)));
+}
+
+function onMouseUp(event) {
+  if (!pressed) return;
+  const { pet, dragging } = pressed;
+  pressed = null;
+  if (dragging) {
+    pet.engine.endDrag();
+    return;
+  }
+  pet.engine.wave();
+  window.widgetPet.activate();
+}
+
+function onContextMenu(event) {
+  if (!petAt(event.clientX, event.clientY)) return;
+  event.preventDefault();
+  window.widgetPet.showMenu();
+}
