@@ -27,5 +27,15 @@ function mergeDefaults(raw) {
   merged.pets = merged.pets.map((pet) => ({ ...DEFAULTS.pets[0], ...pet }));
   return merged;
 }
+function readConfig() {
+  try {
+    return mergeDefaults(JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')));
+  } catch (err) {
+    if (err.code !== 'ENOENT') {
+      console.error('No se pudo leer la configuración:', err.message);
+    }
+    return mergeDefaults(null);
+  }
+}
 module.exports = { CONFIG_DIR, CONFIG_FILE, DEFAULTS };
 
