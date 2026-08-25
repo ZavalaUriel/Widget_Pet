@@ -1,0 +1,17 @@
+// Arranque del overlay: crea las mascotas y mueve el bucle de animación.
+const pets = [];
+let config = null;
+
+function bounds() {
+  return { width: window.innerWidth, height: window.innerHeight };
+}
+
+function syncPets() {
+  const wanted = config.pets;
+  while (pets.length > wanted.length) pets.pop().destroy();
+  while (pets.length < wanted.length) {
+    const spec = wanted[pets.length];
+    pets.push(new PetView(spec.type, { size: spec.size, speed: spec.speed, bounds: bounds() }));
+  }
+  pets.forEach((pet, index) => pet.engine.configure(wanted[index]));
+}
