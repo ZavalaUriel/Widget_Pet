@@ -65,3 +65,14 @@ async function run(pet, area) {
   const rendered = await pet.window.webContents.executeJavaScript('sprite.getAttribute("src")');
   check('el renderer pinta un sprite', Boolean(rendered && rendered.includes('claude')));
 }
+
+app.whenReady().then(async () => {
+  const area = screen.getPrimaryDisplay().workArea;
+  const pet = new PetWindow({ type: 'claude', size: 64, speed: 1 }, area);
+  await new Promise((resolve) => pet.window.webContents.once('did-finish-load', resolve));
+  await wait(500);
+  await run(pet, area);
+  pet.destroy();
+  console.log(failures.length ? `\n${failures.length} comprobación(es) fallida(s)` : '\ntodo correcto');
+  app.exit(failures.length ? 1 : 0);
+});
