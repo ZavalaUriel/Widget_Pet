@@ -8,7 +8,9 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --linux AppImage",
-    "icon": "python3 tools/make-icon.py"
+    "icon": "python3 tools/make-icon.py",
+    "test": "electron tools/smoke.js",
+    "capture": "electron tools/capture.js"
   },
   "devDependencies": {
     "electron": "^44.0.0",
