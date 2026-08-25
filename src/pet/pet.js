@@ -48,8 +48,10 @@ function forward(type_) {
     if (type_ === 'contextmenu') event.preventDefault();
     window.widgetPet.petInput({
       type: type_,
-      screenX: event.screenX,
-      screenY: event.screenY,
+      // Se calculan a partir de la posición de la ventana: event.screenX no
+      // llega relleno con eventos sintéticos y aquí siempre hace falta.
+      screenX: window.screenX + event.clientX,
+      screenY: window.screenY + event.clientY,
       button: event.button,
       buttons: event.buttons
     });
