@@ -25,6 +25,10 @@ function createOverlayWindow() {
     }
   });
 
+  // Por encima de ventanas normales, visible en todos los escritorios virtuales.
+  overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+  overlayWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: false });
+
   overlayWindow.loadFile(path.join(__dirname, '..', 'overlay', 'index.html'));
   overlayWindow.once('ready-to-show', () => overlayWindow.show());
   return overlayWindow;
