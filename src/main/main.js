@@ -138,6 +138,8 @@ function registerIpc() {
 }
 
 app.whenReady().then(() => {
+  // El .desktop puede haberse borrado a mano desde la última ejecución.
+  state = config.mergeDefaults({ ...state, autostart: autostart.isEnabled() });
   registerIpc();
   createOverlayWindow();
   screen.on('display-metrics-changed', syncOverlayBounds);
