@@ -7,9 +7,14 @@ const config = require('./config');
 const actions = require('./actions');
 const autostart = require('./autostart');
 const { buildMenu } = require('./menu');
+const { pointInRects } = require('./hittest');
 
 let overlayWindow = null;
 let isQuitting = false;
+let petRects = [];
+let captureLocked = false;
+let interactive = false;
+let cursorTimer = null;
 let state = config.readConfig();
 
 function applyConfig(patch) {
@@ -165,9 +170,14 @@ function registerIpc() {
     if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.close();
   });
 
-  ipcMain.on('overlay:set-interactive', (_event, interactive) => {
-    if (!overlayWindow || overlayWindow.isDestroyed()) return;
-    overlayWindow.setIgnoreMouseEvents(!interactive, { forward: true });
+  ipcMain.on('overlay:rects', (_event, rects) => {
+    petRects = Array.isArray(rects) ? rects : [];
+  });
+
+  ipcMain.on('overlay:lock-capture', (_event, locked) => {
+    // Mientras se arrastra la mascota el overlay no debe soltar el ratón,
+    // aunque el cursor se salga del sprite.
+    captureLocked = Boolean(locked);
   });
 }
 
