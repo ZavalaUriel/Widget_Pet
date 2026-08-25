@@ -38,8 +38,16 @@ function createOverlayWindow() {
   return overlayWindow;
 }
 
+function syncOverlayBounds() {
+  if (!overlayWindow || overlayWindow.isDestroyed()) return;
+  overlayWindow.setBounds(screen.getPrimaryDisplay().workArea);
+}
+
 app.whenReady().then(() => {
   createOverlayWindow();
+  screen.on('display-metrics-changed', syncOverlayBounds);
+  screen.on('display-added', syncOverlayBounds);
+  screen.on('display-removed', syncOverlayBounds);
 });
 
 app.on('window-all-closed', () => {
