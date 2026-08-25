@@ -31,6 +31,14 @@ npm run dist
 El resultado queda en `dist/WidgetPet-<versión>.AppImage`. Dale permisos de ejecución
 (`chmod +x`) y ejecútalo: no necesita `node_modules` ni Node instalado.
 
+## Herramientas de desarrollo
+
+```bash
+npm test       # prueba de humo del overlay (clic, arrastre, menú, hit-testing)
+npm run capture -- overlay.png   # captura el overlay sobre un fondo sólido
+npm run icon   # regenera assets/icon.png
+```
+
 ## Configuración
 
 Se guarda en `~/.config/widget-pet/config.json` y se edita desde el panel de ajustes:
@@ -41,6 +49,7 @@ Se guarda en `~/.config/widget-pet/config.json` y se edita desde el panel de aju
 | `clickAction` | `{"mode":"url"}` abre una URL; `{"mode":"command"}` ejecuta un programa. |
 | `alwaysOnTop` | Mantener las mascotas por encima de las demás ventanas. |
 | `paused` | Congelar la animación. |
+| `display` | Índice de pantalla (`null` = principal). |
 | `autostart` | Gestiona `~/.config/autostart/widget-pet.desktop`. |
 
 ## Limitaciones conocidas
@@ -49,4 +58,4 @@ Se guarda en `~/.config/widget-pet/config.json` y se edita desde el panel de aju
   encima» dependen del compositor y pueden no funcionar igual.
 - El icono de bandeja necesita la extensión AppIndicator en GNOME; si no aparece,
   usa el menú del clic derecho sobre la mascota.
-- Las mascotas se dibujan sobre la pantalla principal.
+- Las mascotas viven en una sola pantalla a la vez; puedes elegir cuál en los ajustes.
