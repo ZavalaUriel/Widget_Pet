@@ -70,6 +70,10 @@ class PetEngine {
     this.setState('idle', 0.6);
   }
 
+  wave() {
+    this.setState('wave', 1.2);
+  }
+
   update(dt) {
     if (this.state === 'drag') return;
     this.stateTime -= dt;
