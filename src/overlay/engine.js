@@ -49,6 +49,27 @@ class PetEngine {
     this.stateTime = duration != null ? duration : 1 + Math.random() * 3;
   }
 
+  beginDrag() {
+    this.previousState = this.state === 'drag' ? 'idle' : this.state;
+    this.setState('drag', Infinity);
+    this.vx = 0;
+    this.vy = 0;
+  }
+
+  dragTo(x, y) {
+    if (this.state !== 'drag') return;
+    this.x = x;
+    this.y = y;
+    this.clampToBounds();
+  }
+
+  endDrag() {
+    if (this.state !== 'drag') return;
+    // Al soltarla cae hasta el suelo y luego retoma su rutina.
+    this.vy = 0;
+    this.setState('idle', 0.6);
+  }
+
   update(dt) {
     if (this.state === 'drag') return;
     this.stateTime -= dt;
