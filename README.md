@@ -30,3 +30,23 @@ npm run dist
 
 El resultado queda en `dist/WidgetPet-<versión>.AppImage`. Dale permisos de ejecución
 (`chmod +x`) y ejecútalo: no necesita `node_modules` ni Node instalado.
+
+## Configuración
+
+Se guarda en `~/.config/widget-pet/config.json` y se edita desde el panel de ajustes:
+
+| Ajuste | Descripción |
+| --- | --- |
+| `pets` | Lista de mascotas con `type`, `size` y `speed`. |
+| `clickAction` | `{"mode":"url"}` abre una URL; `{"mode":"command"}` ejecuta un programa. |
+| `alwaysOnTop` | Mantener las mascotas por encima de las demás ventanas. |
+| `paused` | Congelar la animación. |
+| `autostart` | Gestiona `~/.config/autostart/widget-pet.desktop`. |
+
+## Limitaciones conocidas
+
+- Pensado para **X11**. En Wayland, el modo «dejar pasar los clics» y el «siempre
+  encima» dependen del compositor y pueden no funcionar igual.
+- El icono de bandeja necesita la extensión AppIndicator en GNOME; si no aparece,
+  usa el menú del clic derecho sobre la mascota.
+- Las mascotas se dibujan sobre la pantalla principal.
