@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g fill="none" stroke="none">
+    <!-- piernas -->
+    <ellipse cx="27" cy="57" rx="4.5" ry="3.5" fill="#C4674A"/>
+    <ellipse cx="37" cy="57" rx="4.5" ry="3.5" fill="#C4674A"/>
+    <!-- cuerpo -->
+    <ellipse cx="32" cy="45" rx="13" ry="12" fill="#D97757"/>
+    <ellipse cx="32" cy="47" rx="8" ry="7.5" fill="#F2E7DE"/>
+    <!-- brazos -->
+    <ellipse cx="19" cy="46" rx="4" ry="6" fill="#C4674A" transform="rotate(-8 19 46)"/>
+    <ellipse cx="45" cy="46" rx="4" ry="6" fill="#C4674A" transform="rotate(8 45 46)"/>
+    <!-- cabeza -->
+    <g transform="translate(0 -1)">
+      <circle cx="20" cy="17" r="5.5" fill="#C4674A"/>
+      <circle cx="44" cy="17" r="5.5" fill="#C4674A"/>
+      <circle cx="20" cy="17" r="2.5" fill="#E9B39C"/>
+      <circle cx="44" cy="17" r="2.5" fill="#E9B39C"/>
+      <circle cx="32" cy="22" r="14" fill="#D97757"/>
+      <ellipse cx="32" cy="26" rx="9.5" ry="7.5" fill="#F2E7DE"/>
+      <circle cx="27" cy="19" r="2.2" fill="#3D3D3A"/>
+      <circle cx="37" cy="19" r="2.2" fill="#3D3D3A"/>
+      <circle cx="27.8" cy="18.2" r="0.7" fill="#FFFFFF"/>
+      <circle cx="37.8" cy="18.2" r="0.7" fill="#FFFFFF"/>
+      <path d="M28 27 q4 3.5 8 0" stroke="#3D3D3A" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+</svg>
