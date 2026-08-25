@@ -27,3 +27,19 @@ function loop(time) {
   }
   requestAnimationFrame(loop);
 }
+
+let interactive = false;
+
+function setInteractive(next) {
+  if (next === interactive) return;
+  interactive = next;
+  window.widgetPet.setInteractive(next);
+}
+
+function petAt(x, y) {
+  // De arriba a abajo: gana la última dibujada.
+  for (let i = pets.length - 1; i >= 0; i -= 1) {
+    if (pets[i].hitTest(x, y)) return pets[i];
+  }
+  return null;
+}
