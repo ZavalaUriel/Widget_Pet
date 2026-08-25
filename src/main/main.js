@@ -30,6 +30,10 @@ function createOverlayWindow() {
   overlayWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: false });
 
   overlayWindow.loadFile(path.join(__dirname, '..', 'overlay', 'index.html'));
+  // Los clics atraviesan el overlay; el renderer avisa cuando el cursor entra
+  // en la mascota para volver a capturarlos.
+  overlayWindow.setIgnoreMouseEvents(true, { forward: true });
+
   overlayWindow.once('ready-to-show', () => overlayWindow.show());
   return overlayWindow;
 }
