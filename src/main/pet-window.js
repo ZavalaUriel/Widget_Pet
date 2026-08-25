@@ -5,6 +5,9 @@ const path = require('path');
 
 const { PetEngine } = require('./engine');
 
+// Por debajo de este desplazamiento el gesto sigue contando como clic.
+const DRAG_THRESHOLD = 4;
+
 // Cada mascota es una ventanita transparente del tamaño del sprite: en X11 es la
 // única forma fiable de recibir clics sin bloquear el resto del escritorio.
 class PetWindow {
@@ -62,6 +65,66 @@ class PetWindow {
       state: this.engine.state,
       facing: this.engine.facing
     });
+  }
+
+  beginPress(event) {
+    this.press = {
+      startX: event.screenX,
+      startY: event.screenY,
+      offsetX: event.screenX - (this.workArea.x + this.engine.x),
+      offsetY: event.screenY - (this.workArea.y + this.engine.y),
+      dragging: false
+    };
+  }
+
+  movePress(event) {
+    const press = this.press;
+    if (!press) return;
+    if ((event.buttons & 1) === 0) {
+      // Si se pierde el mouseup la mascota no debe quedarse pegada al cursor.
+      this.endPress(null);
+      return;
+    }
+    const dx = event.screenX - press.startX;
+    const dy = event.screenY - press.startY;
+    if (!press.dragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+      press.dragging = true;
+      this.engine.beginDrag();
+      this.sendState();
+    }
+    if (press.dragging) {
+      this.engine.dragTo(
+        event.screenX - press.offsetX - this.workArea.x,
+        event.screenY - press.offsetY - this.workArea.y
+      );
+      this.syncBounds();
+    }
+  }
+
+  endPress(api) {
+    const press = this.press;
+    this.press = null;
+    if (!press) return;
+    if (press.dragging) {
+      this.engine.endDrag();
+      this.sendState();
+      return;
+    }
+    if (!api) return;
+    this.engine.wave();
+    this.sendState();
+    api.activate();
+  }
+
+  handleInput(event, api) {
+    if (event.type === 'contextmenu') {
+      this.press = null;
+      api.showMenu(this);
+      return;
+    }
+    if (event.type === 'mousedown' && event.button === 0) this.beginPress(event);
+    else if (event.type === 'mousemove') this.movePress(event);
+    else if (event.type === 'mouseup' && event.button === 0) this.endPress(api);
   }
 
   tick(dt) {
