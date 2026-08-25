@@ -19,8 +19,14 @@ function applyConfig(patch) {
   }
   state = config.mergeDefaults({ ...state, ...patch });
   config.writeConfig(state);
+  applyAlwaysOnTop();
   broadcastConfig();
   return state;
+}
+
+function applyAlwaysOnTop() {
+  if (!overlayWindow || overlayWindow.isDestroyed()) return;
+  overlayWindow.setAlwaysOnTop(Boolean(state.alwaysOnTop), 'screen-saver');
 }
 
 function broadcastConfig() {
