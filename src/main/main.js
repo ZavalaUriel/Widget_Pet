@@ -20,6 +20,7 @@ function applyConfig(patch) {
   state = config.mergeDefaults({ ...state, ...patch });
   config.writeConfig(state);
   applyAlwaysOnTop();
+  syncOverlayBounds();
   refreshTrayMenu();
   broadcastConfig();
   return state;
@@ -36,8 +37,14 @@ function broadcastConfig() {
   }
 }
 
+function targetDisplay() {
+  const displays = screen.getAllDisplays();
+  const index = Number(state.display);
+  return Number.isInteger(index) && displays[index] ? displays[index] : screen.getPrimaryDisplay();
+}
+
 function createOverlayWindow() {
-  const display = screen.getPrimaryDisplay();
+  const display = targetDisplay();
   overlayWindow = new BrowserWindow({
     ...display.workArea,
     frame: false,
@@ -71,7 +78,7 @@ function createOverlayWindow() {
 
 function syncOverlayBounds() {
   if (!overlayWindow || overlayWindow.isDestroyed()) return;
-  overlayWindow.setBounds(screen.getPrimaryDisplay().workArea);
+  overlayWindow.setBounds(targetDisplay().workArea);
 }
 
 if (!app.requestSingleInstanceLock()) {
