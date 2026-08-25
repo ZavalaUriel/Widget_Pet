@@ -30,7 +30,15 @@
       ],
       "category": "Utility",
       "icon": "assets/icon.png",
-      "synopsis": "Mascotas animadas en el escritorio"
+      "synopsis": "Mascotas animadas en el escritorio",
+      "desktop": {
+        "entry": {
+          "Name": "Widget Pet",
+          "Comment": "Mascotas animadas en el escritorio"
+        }
+      },
+      "desktopName": "widget-pet.desktop",
+      "syncDesktopName": true
     },
     "appImage": {
       "artifactName": "WidgetPet-${version}.AppImage"
