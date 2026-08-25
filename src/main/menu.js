@@ -6,6 +6,7 @@ const { Menu } = require('electron');
 function buildTemplate(state, api) {
   return [
     { label: 'Abrir Claude', click: () => api.activate() },
+    { label: 'Ajustes…', click: () => api.openSettings() },
     { type: 'separator' },
     { label: 'Salir', click: () => api.quit() }
   ];
