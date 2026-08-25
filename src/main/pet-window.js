@@ -43,6 +43,11 @@ class PetWindow {
         nodeIntegration: false
       }
     });
+    if (process.env.WIDGET_PET_DEBUG === '1') {
+      this.window.webContents.on('console-message', (event) =>
+        console.log('[pet]', event.message)
+      );
+    }
     this.window.setAlwaysOnTop(true, 'screen-saver');
     this.window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: false });
     this.window.loadFile(path.join(__dirname, '..', 'pet', 'index.html'));
