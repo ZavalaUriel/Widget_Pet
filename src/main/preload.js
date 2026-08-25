@@ -5,6 +5,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('widgetPet', {
   getConfig: () => ipcRenderer.invoke('config:get'),
   setConfig: (patch) => ipcRenderer.invoke('config:set', patch),
+  listDisplays: () => ipcRenderer.invoke('displays:list'),
   setInteractive: (interactive) => ipcRenderer.send('overlay:set-interactive', interactive),
   activate: () => ipcRenderer.send('pet:activate'),
   showMenu: () => ipcRenderer.send('pet:menu'),

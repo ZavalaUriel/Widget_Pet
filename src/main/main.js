@@ -147,6 +147,14 @@ function registerIpc() {
   ipcMain.handle('config:get', () => state);
   ipcMain.handle('config:set', (_event, patch) => applyConfig(patch));
 
+  ipcMain.handle('displays:list', () =>
+    screen.getAllDisplays().map((display, index) => ({
+      index,
+      label: `Pantalla ${index + 1} · ${display.size.width}×${display.size.height}`,
+      primary: display.id === screen.getPrimaryDisplay().id
+    }))
+  );
+
   ipcMain.on('pet:activate', () => menuApi.activate());
 
   ipcMain.on('pet:menu', () => {
