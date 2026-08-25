@@ -22,3 +22,46 @@ function advance(pet, seconds) {
   const step = 1 / 60;
   for (let t = 0; t < seconds; t += step) pet.tick(step);
 }
+
+async function run(pet, area) {
+  const api = {
+    activate: () => calls.push('activate'),
+    showMenu: () => calls.push('menu')
+  };
+  ipcMain.on('pet:input', (_event, input) => pet.handleInput(input, api));
+
+  const send = (type, x, y, button = 'left', modifiers = []) =>
+    pet.window.webContents.sendInputEvent({ type, x, y, button, clickCount: 1, modifiers });
+  const size = pet.engine.size;
+  const mid = Math.round(size / 2);
+
+  const startX = pet.engine.x;
+  send('mouseDown', mid, mid);
+  send('mouseUp', mid, mid);
+  await wait(200);
+  check('el clic izquierdo dispara la acción', calls.includes('activate'));
+  check('la mascota saluda al hacer clic', pet.engine.state === 'wave');
+
+  send('mouseDown', mid, mid);
+  send('mouseMove', mid + 50, mid - 30, 'left', ['leftButtonDown']);
+  await wait(200);
+  check('arrastrar cambia al estado drag', pet.engine.state === 'drag');
+  check('la mascota sigue al cursor', Math.abs(pet.engine.x - startX - 50) < 2);
+  const bounds = pet.window.getBounds();
+  check('la ventana se mueve con la mascota', bounds.x === Math.round(area.x + pet.engine.x));
+
+  send('mouseUp', mid + 50, mid - 30, 'left', ['leftButtonDown']);
+  await wait(150);
+  check('al soltarla deja de arrastrarse', pet.engine.state !== 'drag');
+  advance(pet, 2);
+  check('al soltarla vuelve al suelo', Math.abs(pet.engine.y - pet.engine.groundY()) < 1);
+
+  send('mouseDown', mid, mid, 'right');
+  send('mouseUp', mid, mid, 'right');
+  await wait(250);
+  check('el clic derecho abre el menú', calls.includes('menu'));
+  check('el clic derecho no dispara la acción', calls.filter((c) => c === 'activate').length === 1);
+
+  const rendered = await pet.window.webContents.executeJavaScript('sprite.getAttribute("src")');
+  check('el renderer pinta un sprite', Boolean(rendered && rendered.includes('claude')));
+}
