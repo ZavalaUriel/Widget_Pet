@@ -40,3 +40,27 @@ function applyState(next) {
   }
   document.body.classList.toggle('mirrored', next.facing === -1);
 }
+
+// El proceso principal decide qué es clic, qué es arrastre y qué es menú: aquí
+// solo se reenvían las coordenadas de pantalla, que en X11 sí son fiables.
+function forward(type_) {
+  return (event) => {
+    if (type_ === 'contextmenu') event.preventDefault();
+    window.widgetPet.petInput({
+      type: type_,
+      screenX: event.screenX,
+      screenY: event.screenY,
+      button: event.button,
+      buttons: event.buttons
+    });
+  };
+}
+
+window.addEventListener('mousedown', forward('mousedown'));
+window.addEventListener('mousemove', forward('mousemove'));
+window.addEventListener('mouseup', forward('mouseup'));
+window.addEventListener('contextmenu', forward('contextmenu'));
+
+window.widgetPet.onPetState(applyState);
+window.widgetPet.requestPetState();
+requestAnimationFrame(loop);
