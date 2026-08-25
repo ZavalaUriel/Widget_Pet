@@ -6,10 +6,32 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder --linux AppImage",
+    "icon": "python3 tools/make-icon.py"
   },
   "devDependencies": {
     "electron": "^44.0.0",
     "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "dev.widgetpet.app",
+    "productName": "Widget Pet",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Utility",
+      "icon": "assets/icon.png",
+      "synopsis": "Mascotas animadas en el escritorio"
+    },
+    "appImage": {
+      "artifactName": "WidgetPet-${version}.AppImage"
+    }
   }
 }
