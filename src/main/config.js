@@ -42,5 +42,12 @@ function writeConfig(config) {
   fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2) + '\n', 'utf8');
   return config;
 }
-module.exports = { CONFIG_DIR, CONFIG_FILE, DEFAULTS };
+module.exports = {
+  CONFIG_DIR,
+  CONFIG_FILE,
+  DEFAULTS,
+  mergeDefaults,
+  readConfig,
+  writeConfig
+};
 
