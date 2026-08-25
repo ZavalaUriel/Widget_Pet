@@ -66,6 +66,11 @@ if (!app.requestSingleInstanceLock()) {
 function registerIpc() {
   ipcMain.handle('config:get', () => state);
   ipcMain.handle('config:set', (_event, patch) => applyConfig(patch));
+
+  ipcMain.on('overlay:set-interactive', (_event, interactive) => {
+    if (!overlayWindow || overlayWindow.isDestroyed()) return;
+    overlayWindow.setIgnoreMouseEvents(!interactive, { forward: true });
+  });
 }
 
 app.whenReady().then(() => {
