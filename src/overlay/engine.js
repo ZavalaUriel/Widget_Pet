@@ -19,4 +19,9 @@ class PetEngine {
   groundY() {
     return this.bounds.height - this.size;
   }
+
+  setState(state, duration) {
+    this.state = state;
+    this.stateTime = duration != null ? duration : 1 + Math.random() * 3;
+  }
 }
