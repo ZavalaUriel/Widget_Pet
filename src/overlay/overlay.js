@@ -17,6 +17,22 @@ function syncPets() {
 }
 
 let lastTime = 0;
+let lastReport = 0;
+
+// El proceso principal necesita saber dónde están las mascotas para decidir
+// cuándo el overlay debe capturar el ratón.
+function reportRects(time) {
+  if (time - lastReport < 50) return;
+  lastReport = time;
+  window.widgetPet.reportRects(
+    pets.map((pet) => ({
+      x: pet.engine.x,
+      y: pet.engine.y,
+      width: pet.engine.size,
+      height: pet.engine.size
+    }))
+  );
+}
 
 function loop(time) {
   const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
@@ -25,6 +41,7 @@ function loop(time) {
     if (!config.paused) pet.engine.update(dt);
     pet.render(config.paused ? 0 : dt);
   }
+  reportRects(time);
   requestAnimationFrame(loop);
 }
 
