@@ -39,3 +39,29 @@ function buildCount() {
   });
   return row('Número de mascotas', input);
 }
+
+function buildSize() {
+  const select = document.createElement('select');
+  select.id = 'size';
+  for (const size of [48, 64, 96, 128]) {
+    const option = document.createElement('option');
+    option.value = String(size);
+    option.textContent = `${size} px`;
+    select.appendChild(option);
+  }
+  select.value = String(config.pets[0].size);
+  select.addEventListener('change', () => save(patchPets({ size: Number(select.value) })));
+  return row('Tamaño', select);
+}
+
+function buildSpeed() {
+  const input = document.createElement('input');
+  input.id = 'speed';
+  input.type = 'range';
+  input.min = '0.5';
+  input.max = '3';
+  input.step = '0.1';
+  input.value = String(config.pets[0].speed);
+  input.addEventListener('input', () => save(patchPets({ speed: Number(input.value) })));
+  return row('Velocidad', input);
+}
