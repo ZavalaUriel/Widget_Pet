@@ -42,15 +42,18 @@ async function run(pet, area) {
   check('el clic izquierdo dispara la acción', calls.includes('activate'));
   check('la mascota saluda al hacer clic', pet.engine.state === 'wave');
 
+  // El desplazamiento debe caber dentro de la ventana: fuera de ella Chromium
+  // descarta el evento (en la app real la ventana viaja con el cursor).
+  const drag = Math.round(size / 4);
   send('mouseDown', mid, mid);
-  send('mouseMove', mid + 50, mid - 30, 'left', ['leftButtonDown']);
+  send('mouseMove', mid + drag, mid - drag, 'left', ['leftButtonDown']);
   await wait(200);
   check('arrastrar cambia al estado drag', pet.engine.state === 'drag');
-  check('la mascota sigue al cursor', Math.abs(pet.engine.x - startX - 50) < 2);
+  check('la mascota sigue al cursor', Math.abs(pet.engine.x - startX - drag) < 2);
   const bounds = pet.window.getBounds();
   check('la ventana se mueve con la mascota', bounds.x === Math.round(area.x + pet.engine.x));
 
-  send('mouseUp', mid + 50, mid - 30, 'left', ['leftButtonDown']);
+  send('mouseUp', mid + drag, mid - drag, 'left', ['leftButtonDown']);
   await wait(150);
   check('al soltarla deja de arrastrarse', pet.engine.state !== 'drag');
   advance(pet, 2);
