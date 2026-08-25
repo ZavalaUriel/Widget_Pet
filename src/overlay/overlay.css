@@ -1,0 +1,20 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  /* El fondo no debe reaccionar al ratón: solo los sprites. */
+  cursor: default;
+  user-select: none;
+}
+
+.pet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: auto;
+  will-change: transform;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
