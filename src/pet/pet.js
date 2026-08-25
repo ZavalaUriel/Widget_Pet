@@ -58,9 +58,25 @@ function forward(type_) {
   };
 }
 
-window.addEventListener('mousedown', forward('mousedown'));
-window.addEventListener('mousemove', forward('mousemove'));
-window.addEventListener('mouseup', forward('mouseup'));
+// Con eventos de puntero y captura, el arrastre sigue llegando aunque el cursor
+// se adelante a la ventana: sin esto la mascota se queda atrás al moverla rápido.
+window.addEventListener('pointerdown', (event) => {
+  if (event.button === 0) {
+    try {
+      document.body.setPointerCapture(event.pointerId);
+    } catch (err) {
+      /* si el navegador no da la captura, seguimos con los eventos normales */
+    }
+  }
+  forward('mousedown')(event);
+});
+window.addEventListener('pointermove', forward('mousemove'));
+window.addEventListener('pointerup', (event) => {
+  if (document.body.hasPointerCapture(event.pointerId)) {
+    document.body.releasePointerCapture(event.pointerId);
+  }
+  forward('mouseup')(event);
+});
 window.addEventListener('contextmenu', forward('contextmenu'));
 
 window.widgetPet.onPetState(applyState);
