@@ -66,6 +66,33 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
 
+let settingsWindow = null;
+
+function openSettings() {
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    settingsWindow.show();
+    settingsWindow.focus();
+    return settingsWindow;
+  }
+  settingsWindow = new BrowserWindow({
+    width: 460,
+    height: 560,
+    title: 'Widget Pet',
+    resizable: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+  settingsWindow.setMenuBarVisibility(false);
+  settingsWindow.loadFile(path.join(__dirname, '..', 'settings', 'index.html'));
+  settingsWindow.on('closed', () => {
+    settingsWindow = null;
+  });
+  return settingsWindow;
+}
+
 function registerIpc() {
   ipcMain.handle('config:get', () => state);
   ipcMain.handle('config:set', (_event, patch) => applyConfig(patch));
