@@ -44,6 +44,26 @@ class PetWindow {
     this.window.once('ready-to-show', () => this.window.showInactive());
   }
 
+  // Mover la ventana es lo que hace que la mascota "camine" por el escritorio.
+  syncBounds() {
+    if (this.window.isDestroyed()) return;
+    const x = Math.round(this.workArea.x + this.engine.x);
+    const y = Math.round(this.workArea.y + this.engine.y);
+    const size = this.engine.size;
+    const bounds = this.window.getBounds();
+    if (bounds.x === x && bounds.y === y && bounds.width === size) return;
+    this.window.setBounds({ x, y, width: size, height: size });
+  }
+
+  sendState() {
+    if (this.window.isDestroyed()) return;
+    this.window.webContents.send('pet:state', {
+      type: this.spec.type,
+      state: this.engine.state,
+      facing: this.engine.facing
+    });
+  }
+
   get id() {
     return this.window.webContents.id;
   }
