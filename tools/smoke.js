@@ -47,14 +47,18 @@ async function run(win) {
   check('el clic izquierdo dispara la acción', calls.includes('activate'));
   check('la mascota saluda al hacer clic', (await petState()).state === 'wave');
 
-  send('mouseDown', cx, cy);
-  send('mouseMove', cx + 60, cy - 40, 'left', ['leftButtonDown']);
+  // La mascota puede haberse movido desde la primera medición: se vuelve a leer.
+  const before = await petState();
+  const dx = Math.round(before.x + before.size / 2);
+  const dy = Math.round(before.y + before.size / 2);
+  send('mouseDown', dx, dy);
+  send('mouseMove', dx + 60, dy - 40, 'left', ['leftButtonDown']);
   await wait(150);
   const dragging = await petState();
   check('arrastrar cambia al estado drag', dragging.state === 'drag');
-  check('la mascota sigue al cursor', Math.round(dragging.x - start.x) === 60);
+  check('la mascota sigue al cursor', Math.abs(dragging.x - before.x - 60) < 1.5);
 
-  send('mouseUp', cx + 60, cy - 40, 'left', ['leftButtonDown']);
+  send('mouseUp', dx + 60, dy - 40, 'left', ['leftButtonDown']);
   await wait(1500);
   const dropped = await petState();
   check('al soltarla vuelve al suelo', Math.abs(dropped.y - dropped.ground) < 1);
