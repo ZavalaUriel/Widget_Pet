@@ -65,3 +65,32 @@ function buildSpeed() {
   input.addEventListener('input', () => save(patchPets({ speed: Number(input.value) })));
   return row('Velocidad', input);
 }
+
+function buildClickAction() {
+  const select = document.createElement('select');
+  select.id = 'click-mode';
+  for (const [value, label] of [['url', 'Abrir una URL'], ['command', 'Ejecutar un comando']]) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    select.appendChild(option);
+  }
+  select.value = config.clickAction.mode;
+  row('Al hacer clic', select);
+
+  const value = document.createElement('input');
+  value.id = 'click-value';
+  value.type = 'text';
+  value.value = config.clickAction.value;
+  row('Destino', value);
+
+  const hint = document.createElement('p');
+  hint.className = 'hint';
+  hint.textContent =
+    'Ejemplos: https://claude.ai/new  ·  claude-desktop  ·  xdg-open https://claude.ai';
+  form.appendChild(hint);
+
+  const commit = () => save({ clickAction: { mode: select.value, value: value.value.trim() } });
+  select.addEventListener('change', commit);
+  value.addEventListener('change', commit);
+}
