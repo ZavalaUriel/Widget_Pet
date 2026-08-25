@@ -34,14 +34,15 @@
       "desktop": {
         "entry": {
           "Name": "Widget Pet",
-          "Comment": "Mascotas animadas en el escritorio"
+          "Comment": "Mascotas animadas en el escritorio",
+          "StartupWMClass": "widget-pet",
+          "Categories": "Utility;"
         }
-      },
-      "desktopName": "widget-pet.desktop",
-      "syncDesktopName": true
+      }
     },
     "appImage": {
       "artifactName": "WidgetPet-${version}.AppImage"
     }
-  }
+  },
+  "author": "ZavalaUriel"
 }
