@@ -82,11 +82,14 @@ function createOverlayWindow() {
 }
 
 const CURSOR_POLL_MS = 60;
+// WIDGET_PET_DEBUG=1 traza dónde están las mascotas y cuándo se captura el ratón.
+const DEBUG = process.env.WIDGET_PET_DEBUG === '1';
 
 function setInteractive(next) {
   if (next === interactive) return;
   interactive = next;
   overlayWindow.setIgnoreMouseEvents(!next, { forward: true });
+  if (DEBUG) console.log('[widget-pet] captura del ratón:', next);
 }
 
 function pollCursor() {
@@ -197,6 +200,15 @@ function registerIpc() {
 
   ipcMain.on('overlay:rects', (_event, rects) => {
     petRects = Array.isArray(rects) ? rects : [];
+    if (DEBUG && petRects.length) {
+      const bounds = overlayWindow.getBounds();
+      console.log(
+        '[widget-pet] mascotas en pantalla:',
+        petRects
+          .map((r) => `${Math.round(bounds.x + r.x)},${Math.round(bounds.y + r.y)} ${r.width}px`)
+          .join(' | ')
+      );
+    }
   });
 
   ipcMain.on('overlay:lock-capture', (_event, locked) => {
