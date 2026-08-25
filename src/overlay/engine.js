@@ -48,4 +48,46 @@ class PetEngine {
     this.state = state;
     this.stateTime = duration != null ? duration : 1 + Math.random() * 3;
   }
+
+  update(dt) {
+    if (this.state === 'drag') return;
+    this.stateTime -= dt;
+    if (this.stateTime <= 0) this.pickNextState();
+    this.applyGravity(dt);
+    this.applyWalk(dt);
+    this.clampToBounds();
+  }
+
+  applyGravity(dt) {
+    const ground = this.groundY();
+    if (this.y < ground) {
+      this.vy += GRAVITY * dt;
+      this.y += this.vy * dt;
+    }
+    if (this.y >= ground) {
+      this.y = ground;
+      this.vy = 0;
+    }
+  }
+
+  applyWalk(dt) {
+    if (this.state !== 'walk') {
+      this.vx = 0;
+      return;
+    }
+    this.vx = this.facing * WALK_SPEED * this.speed;
+    this.x += this.vx * dt;
+  }
+
+  clampToBounds() {
+    const maxX = this.bounds.width - this.size;
+    if (this.x < 0) {
+      this.x = 0;
+      this.facing = 1;
+    } else if (this.x > maxX) {
+      this.x = maxX;
+      this.facing = -1;
+    }
+    this.y = Math.min(Math.max(this.y, 0), this.groundY());
+  }
 }
