@@ -61,7 +61,20 @@ function onMouseDown(event) {
   };
 }
 
+function releasePress() {
+  if (!pressed) return;
+  const stale = pressed;
+  pressed = null;
+  if (stale.dragging) stale.pet.engine.endDrag();
+}
+
 function onMouseMove(event) {
+  if (pressed && (event.buttons & 1) === 0) {
+    // El mouseup puede perderse si se suelta fuera del overlay: sin esto la
+    // mascota se quedaría pegada al cursor para siempre.
+    releasePress();
+    return;
+  }
   if (pressed) {
     const dx = event.clientX - pressed.startX;
     const dy = event.clientY - pressed.startY;
@@ -111,6 +124,7 @@ async function start() {
   window.addEventListener('mouseup', onMouseUp);
   window.addEventListener('contextmenu', onContextMenu);
   window.addEventListener('resize', onResize);
+  window.addEventListener('blur', releasePress);
   requestAnimationFrame(loop);
 }
 
