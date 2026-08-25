@@ -1,0 +1,39 @@
+'use strict';
+
+const { app, BrowserWindow, screen } = require('electron');
+const path = require('path');
+
+let overlayWindow = null;
+
+function createOverlayWindow() {
+  const display = screen.getPrimaryDisplay();
+  overlayWindow = new BrowserWindow({
+    ...display.workArea,
+    frame: false,
+    transparent: true,
+    hasShadow: false,
+    resizable: false,
+    movable: false,
+    skipTaskbar: true,
+    focusable: false,
+    fullscreenable: false,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  overlayWindow.loadFile(path.join(__dirname, '..', 'overlay', 'index.html'));
+  overlayWindow.once('ready-to-show', () => overlayWindow.show());
+  return overlayWindow;
+}
+
+app.whenReady().then(() => {
+  createOverlayWindow();
+});
+
+app.on('window-all-closed', () => {
+  app.quit();
+});
