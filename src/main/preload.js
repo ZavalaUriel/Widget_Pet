@@ -3,6 +3,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('widgetPet', {
+  debug: process.env.WIDGET_PET_DEBUG === '1',
   getConfig: () => ipcRenderer.invoke('config:get'),
   setConfig: (patch) => ipcRenderer.invoke('config:set', patch),
   listDisplays: () => ipcRenderer.invoke('displays:list'),

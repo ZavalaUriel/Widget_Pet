@@ -56,10 +56,15 @@ function petAt(x, y) {
 const DRAG_THRESHOLD = 4; // px: por debajo de esto sigue siendo un clic
 let pressed = null;
 
+function trace(...args) {
+  if (window.widgetPet.debug) console.log('[overlay]', ...args);
+}
+
 function onMouseDown(event) {
   if (event.button !== 0) return;
   const pet = petAt(event.clientX, event.clientY);
   if (!pet) return;
+  trace('mousedown en la mascota', event.clientX, event.clientY);
   pressed = {
     pet,
     startX: event.clientX,
@@ -85,11 +90,13 @@ function onMouseMove(event) {
   if ((event.buttons & 1) === 0) {
     // El mouseup puede perderse si se suelta fuera del overlay: sin esto la
     // mascota se quedaría pegada al cursor para siempre.
+    trace('se perdió el botón, se suelta la mascota');
     releasePress();
     return;
   }
   const dx = event.clientX - pressed.startX;
   const dy = event.clientY - pressed.startY;
+  trace('mousemove con botón', Math.round(dx), Math.round(dy));
   if (!pressed.dragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
     pressed.dragging = true;
     pressed.pet.engine.beginDrag();
@@ -102,6 +109,7 @@ function onMouseMove(event) {
 }
 
 function onMouseUp(event) {
+  trace('mouseup', Boolean(pressed));
   if (!pressed) return;
   const { pet, dragging } = pressed;
   pressed = null;

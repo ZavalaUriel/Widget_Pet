@@ -72,6 +72,12 @@ function createOverlayWindow() {
   overlayWindow.setAlwaysOnTop(true, 'screen-saver');
   overlayWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: false });
 
+  if (DEBUG) {
+    overlayWindow.webContents.on('console-message', (event) =>
+      console.log('[widget-pet]', event.message)
+    );
+  }
+
   overlayWindow.loadFile(path.join(__dirname, '..', 'overlay', 'index.html'));
   // Los clics atraviesan el overlay; el renderer avisa cuando el cursor entra
   // en la mascota para volver a capturarlos.
