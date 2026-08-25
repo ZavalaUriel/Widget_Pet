@@ -219,6 +219,10 @@ app.whenReady().then(() => {
 });
 
 // La ventana de ajustes puede cerrarse sin terminar la app: el overlay manda.
+app.on('before-quit', () => {
+  if (cursorTimer) clearInterval(cursorTimer);
+});
+
 app.on('window-all-closed', () => {
   if (isQuitting || !overlayWindow || overlayWindow.isDestroyed()) app.quit();
 });
