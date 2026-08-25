@@ -13,6 +13,10 @@ let isQuitting = false;
 let state = config.readConfig();
 
 function applyConfig(patch) {
+  if (patch && patch.autostart !== undefined) {
+    // El .desktop es la fuente de verdad: guardamos lo que quedó en disco.
+    patch = { ...patch, autostart: autostart.setEnabled(patch.autostart) };
+  }
   state = config.mergeDefaults({ ...state, ...patch });
   config.writeConfig(state);
   broadcastConfig();
@@ -100,7 +104,7 @@ const menuApi = {
   addPet: () => applyConfig({ pets: [...state.pets, { ...state.pets[0] }] }),
   removePet: () => applyConfig({ pets: state.pets.slice(0, -1) }),
   setPaused: (paused) => applyConfig({ paused }),
-  setAutostart: (enabled) => applyConfig({ autostart: autostart.setEnabled(enabled) }),
+  setAutostart: (enabled) => applyConfig({ autostart: enabled }),
   quit: () => {
     isQuitting = true;
     app.quit();
