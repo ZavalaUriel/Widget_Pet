@@ -10,4 +10,13 @@ const CONFIG_DIR = path.join(
 );
 const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
 
-module.exports = { CONFIG_DIR, CONFIG_FILE };
+const DEFAULTS = {
+  pets: [{ type: 'claude', size: 64, speed: 1 }],
+  clickAction: { mode: 'url', value: 'https://claude.ai/new' },
+  alwaysOnTop: true,
+  paused: false,
+  autostart: false
+};
+
+module.exports = { CONFIG_DIR, CONFIG_FILE, DEFAULTS };
+
