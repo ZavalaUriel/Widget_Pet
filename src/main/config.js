@@ -15,6 +15,8 @@ const DEFAULTS = {
   clickAction: { mode: 'url', value: 'https://claude.ai/new' },
   alwaysOnTop: true,
   paused: false,
+  // Índice en screen.getAllDisplays(); null = pantalla principal.
+  display: null,
   autostart: false
 };
 
