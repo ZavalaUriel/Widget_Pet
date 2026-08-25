@@ -37,5 +37,10 @@ function readConfig() {
     return mergeDefaults(null);
   }
 }
+function writeConfig(config) {
+  fs.mkdirSync(CONFIG_DIR, { recursive: true });
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2) + '\n', 'utf8');
+  return config;
+}
 module.exports = { CONFIG_DIR, CONFIG_FILE, DEFAULTS };
 
