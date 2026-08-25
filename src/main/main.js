@@ -1,9 +1,25 @@
 'use strict';
 
-const { app, BrowserWindow, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, screen } = require('electron');
 const path = require('path');
 
+const config = require('./config');
+
 let overlayWindow = null;
+let state = config.readConfig();
+
+function applyConfig(patch) {
+  state = config.mergeDefaults({ ...state, ...patch });
+  config.writeConfig(state);
+  broadcastConfig();
+  return state;
+}
+
+function broadcastConfig() {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) win.webContents.send('config:changed', state);
+  }
+}
 
 function createOverlayWindow() {
   const display = screen.getPrimaryDisplay();
