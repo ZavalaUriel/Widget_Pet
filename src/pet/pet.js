@@ -12,3 +12,18 @@ function stateDef() {
   const states = PET_TYPES[type].states;
   return states[state] || states.idle;
 }
+
+function loop(time) {
+  const dt = lastTime ? (time - lastTime) / 1000 : 0;
+  lastTime = time;
+  const def = stateDef();
+  frameTime += dt;
+  const frameDuration = 1 / def.fps;
+  while (frameTime >= frameDuration) {
+    frameTime -= frameDuration;
+    frameIndex = (frameIndex + 1) % def.frames.length;
+  }
+  const url = frameUrl(type, def.frames[frameIndex % def.frames.length]);
+  if (sprite.getAttribute('src') !== url) sprite.setAttribute('src', url);
+  requestAnimationFrame(loop);
+}
