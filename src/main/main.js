@@ -135,6 +135,7 @@ app.whenReady().then(() => {
   screen.on('display-removed', syncOverlayBounds);
 });
 
+// La ventana de ajustes puede cerrarse sin terminar la app: el overlay manda.
 app.on('window-all-closed', () => {
-  app.quit();
+  if (isQuitting || !overlayWindow || overlayWindow.isDestroyed()) app.quit();
 });
