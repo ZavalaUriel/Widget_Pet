@@ -27,3 +27,16 @@ function loop(time) {
   if (sprite.getAttribute('src') !== url) sprite.setAttribute('src', url);
   requestAnimationFrame(loop);
 }
+
+function applyState(next) {
+  if (next.type && next.type !== type) {
+    type = PET_TYPES[next.type] ? next.type : 'claude';
+    preloadPet(type);
+  }
+  if (next.state && next.state !== state) {
+    state = next.state;
+    frameIndex = 0;
+    frameTime = 0;
+  }
+  document.body.classList.toggle('mirrored', next.facing === -1);
+}
