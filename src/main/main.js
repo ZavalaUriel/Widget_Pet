@@ -7,15 +7,59 @@ const config = require('./config');
 const actions = require('./actions');
 const autostart = require('./autostart');
 const { buildMenu } = require('./menu');
-const { pointInRects } = require('./hittest');
+const { PetWindow } = require('./pet-window');
 
-let overlayWindow = null;
-let isQuitting = false;
-let petRects = [];
-let captureLocked = false;
-let interactive = false;
-let cursorTimer = null;
+// WIDGET_PET_DEBUG=1 traza dónde están las mascotas y qué eventos reciben.
+const DEBUG = process.env.WIDGET_PET_DEBUG === '1';
+const TICK_MS = 1000 / 60;
+
 let state = config.readConfig();
+let pets = [];
+let tray = null;
+let settingsWindow = null;
+let tickTimer = null;
+let isQuitting = false;
+
+function targetDisplay() {
+  const displays = screen.getAllDisplays();
+  const index = Number(state.display);
+  return Number.isInteger(index) && displays[index] ? displays[index] : screen.getPrimaryDisplay();
+}
+
+function workArea() {
+  return targetDisplay().workArea;
+}
+
+function syncPets() {
+  const area = workArea();
+  while (pets.length > state.pets.length) pets.pop().destroy();
+  while (pets.length < state.pets.length) {
+    pets.push(new PetWindow(state.pets[pets.length], area));
+  }
+  pets.forEach((pet, index) => pet.configure(state.pets[index], area));
+  if (DEBUG) {
+    console.log(
+      '[widget-pet] mascotas:',
+      pets
+        .map((pet) => `${Math.round(area.x + pet.engine.x)},${Math.round(area.y + pet.engine.y)}`)
+        .join(' | ')
+    );
+  }
+}
+
+function tick() {
+  if (state.paused) return;
+  for (const pet of pets) pet.tick(TICK_MS / 1000);
+}
+
+function startTicking() {
+  if (tickTimer) clearInterval(tickTimer);
+  tickTimer = setInterval(tick, TICK_MS);
+}
+
+function petFor(event) {
+  return pets.find((pet) => pet.id === event.sender.id) || null;
+}
 
 function applyConfig(patch) {
   if (patch && patch.autostart !== undefined) {
@@ -24,16 +68,10 @@ function applyConfig(patch) {
   }
   state = config.mergeDefaults({ ...state, ...patch });
   config.writeConfig(state);
-  applyAlwaysOnTop();
-  syncOverlayBounds();
+  syncPets();
   refreshTrayMenu();
   broadcastConfig();
   return state;
-}
-
-function applyAlwaysOnTop() {
-  if (!overlayWindow || overlayWindow.isDestroyed()) return;
-  overlayWindow.setAlwaysOnTop(Boolean(state.alwaysOnTop), 'screen-saver');
 }
 
 function broadcastConfig() {
@@ -41,90 +79,6 @@ function broadcastConfig() {
     if (!win.isDestroyed()) win.webContents.send('config:changed', state);
   }
 }
-
-function targetDisplay() {
-  const displays = screen.getAllDisplays();
-  const index = Number(state.display);
-  return Number.isInteger(index) && displays[index] ? displays[index] : screen.getPrimaryDisplay();
-}
-
-function createOverlayWindow() {
-  const display = targetDisplay();
-  overlayWindow = new BrowserWindow({
-    ...display.workArea,
-    frame: false,
-    transparent: true,
-    hasShadow: false,
-    resizable: false,
-    movable: false,
-    skipTaskbar: true,
-    focusable: false,
-    fullscreenable: false,
-    show: false,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false
-    }
-  });
-
-  // Por encima de ventanas normales, visible en todos los escritorios virtuales.
-  overlayWindow.setAlwaysOnTop(true, 'screen-saver');
-  overlayWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: false });
-
-  if (DEBUG) {
-    overlayWindow.webContents.on('console-message', (event) =>
-      console.log('[widget-pet]', event.message)
-    );
-  }
-
-  overlayWindow.loadFile(path.join(__dirname, '..', 'overlay', 'index.html'));
-  // Los clics atraviesan el overlay; el renderer avisa cuando el cursor entra
-  // en la mascota para volver a capturarlos.
-  overlayWindow.setIgnoreMouseEvents(true, { forward: true });
-
-  overlayWindow.once('ready-to-show', () => overlayWindow.show());
-  return overlayWindow;
-}
-
-const CURSOR_POLL_MS = 60;
-// WIDGET_PET_DEBUG=1 traza dónde están las mascotas y cuándo se captura el ratón.
-const DEBUG = process.env.WIDGET_PET_DEBUG === '1';
-
-function setInteractive(next) {
-  if (next === interactive) return;
-  interactive = next;
-  overlayWindow.setIgnoreMouseEvents(!next, { forward: true });
-  if (DEBUG) console.log('[widget-pet] captura del ratón:', next);
-}
-
-function pollCursor() {
-  if (!overlayWindow || overlayWindow.isDestroyed()) return;
-  if (captureLocked) {
-    setInteractive(true);
-    return;
-  }
-  const cursor = screen.getCursorScreenPoint();
-  const bounds = overlayWindow.getBounds();
-  const local = { x: cursor.x - bounds.x, y: cursor.y - bounds.y };
-  setInteractive(pointInRects(local, petRects));
-}
-
-function startCursorPolling() {
-  if (cursorTimer) clearInterval(cursorTimer);
-  cursorTimer = setInterval(pollCursor, CURSOR_POLL_MS);
-}
-
-function syncOverlayBounds() {
-  if (!overlayWindow || overlayWindow.isDestroyed()) return;
-  overlayWindow.setBounds(targetDisplay().workArea);
-}
-
-if (!app.requestSingleInstanceLock()) {
-  app.quit();
-}
-
-let settingsWindow = null;
 
 function openSettings() {
   if (settingsWindow && !settingsWindow.isDestroyed()) {
@@ -158,16 +112,15 @@ const menuApi = {
   removePet: () => applyConfig({ pets: state.pets.slice(0, -1) }),
   setPaused: (paused) => applyConfig({ paused }),
   setAutostart: (enabled) => applyConfig({ autostart: enabled }),
+  showMenu: (pet) => buildMenu(state, menuApi).popup({ window: pet.window }),
   quit: () => {
     isQuitting = true;
     app.quit();
   }
 };
 
-let tray = null;
-
-// En GNOME sin la extensión AppIndicator el icono puede no aparecer; el menú
-// del clic derecho sobre la mascota sigue siendo la vía principal de control.
+// En GNOME sin la extensión AppIndicator el icono puede no aparecer; el menú del
+// clic derecho sobre la mascota sigue siendo la vía principal de control.
 function createTray() {
   try {
     tray = new Tray(path.join(__dirname, '..', '..', 'assets', 'icon.png'));
@@ -194,53 +147,50 @@ function registerIpc() {
     }))
   );
 
-  ipcMain.on('pet:activate', () => menuApi.activate());
+  ipcMain.on('pet:input', (event, input) => {
+    const pet = petFor(event);
+    if (!pet) return;
+    if (DEBUG && input.type !== 'mousemove') {
+      console.log('[widget-pet] evento', input.type, input.screenX, input.screenY);
+    }
+    pet.handleInput(input, menuApi);
+  });
 
-  ipcMain.on('pet:menu', () => {
-    buildMenu(state, menuApi).popup({ window: overlayWindow });
+  ipcMain.on('pet:request-state', (event) => {
+    const pet = petFor(event);
+    if (pet) pet.sendState();
   });
 
   ipcMain.on('settings:close', () => {
     if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.close();
   });
+}
 
-  ipcMain.on('overlay:rects', (_event, rects) => {
-    petRects = Array.isArray(rects) ? rects : [];
-    if (DEBUG && petRects.length) {
-      const bounds = overlayWindow.getBounds();
-      console.log(
-        '[widget-pet] mascotas en pantalla:',
-        petRects
-          .map((r) => `${Math.round(bounds.x + r.x)},${Math.round(bounds.y + r.y)} ${r.width}px`)
-          .join(' | ')
-      );
-    }
-  });
+function syncWorkArea() {
+  syncPets();
+}
 
-  ipcMain.on('overlay:lock-capture', (_event, locked) => {
-    // Mientras se arrastra la mascota el overlay no debe soltar el ratón,
-    // aunque el cursor se salga del sprite.
-    captureLocked = Boolean(locked);
-  });
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
 }
 
 app.whenReady().then(() => {
   // El .desktop puede haberse borrado a mano desde la última ejecución.
   state = config.mergeDefaults({ ...state, autostart: autostart.isEnabled() });
   registerIpc();
-  createOverlayWindow();
-  startCursorPolling();
+  syncPets();
+  startTicking();
   createTray();
-  screen.on('display-metrics-changed', syncOverlayBounds);
-  screen.on('display-added', syncOverlayBounds);
-  screen.on('display-removed', syncOverlayBounds);
+  screen.on('display-metrics-changed', syncWorkArea);
+  screen.on('display-added', syncWorkArea);
+  screen.on('display-removed', syncWorkArea);
 });
 
-// La ventana de ajustes puede cerrarse sin terminar la app: el overlay manda.
 app.on('before-quit', () => {
-  if (cursorTimer) clearInterval(cursorTimer);
+  if (tickTimer) clearInterval(tickTimer);
 });
 
+// La ventana de ajustes puede cerrarse sin terminar la app: mandan las mascotas.
 app.on('window-all-closed', () => {
-  if (isQuitting || !overlayWindow || overlayWindow.isDestroyed()) app.quit();
+  if (isQuitting || pets.length === 0) app.quit();
 });
