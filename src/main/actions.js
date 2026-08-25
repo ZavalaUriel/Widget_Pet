@@ -25,5 +25,12 @@ function runCommand(command) {
   return true;
 }
 
-module.exports = { openUrl, runCommand };
+function runClickAction(clickAction) {
+  const action = clickAction || {};
+  if (action.mode === 'command') return runCommand(action.value);
+  return openUrl(action.value);
+}
+
+module.exports = { openUrl, runCommand, runClickAction };
+
 
