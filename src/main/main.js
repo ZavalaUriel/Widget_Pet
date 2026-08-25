@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Tray } = require('electron');
 const path = require('path');
 
 const config = require('./config');
@@ -20,6 +20,7 @@ function applyConfig(patch) {
   state = config.mergeDefaults({ ...state, ...patch });
   config.writeConfig(state);
   applyAlwaysOnTop();
+  refreshTrayMenu();
   broadcastConfig();
   return state;
 }
@@ -117,6 +118,24 @@ const menuApi = {
   }
 };
 
+let tray = null;
+
+// En GNOME sin la extensión AppIndicator el icono puede no aparecer; el menú
+// del clic derecho sobre la mascota sigue siendo la vía principal de control.
+function createTray() {
+  try {
+    tray = new Tray(path.join(__dirname, '..', '..', 'assets', 'icon.png'));
+    tray.setToolTip('Widget Pet');
+    tray.setContextMenu(buildMenu(state, menuApi));
+  } catch (err) {
+    console.error('No se pudo crear el icono de bandeja:', err.message);
+  }
+}
+
+function refreshTrayMenu() {
+  if (tray && !tray.isDestroyed()) tray.setContextMenu(buildMenu(state, menuApi));
+}
+
 function registerIpc() {
   ipcMain.handle('config:get', () => state);
   ipcMain.handle('config:set', (_event, patch) => applyConfig(patch));
@@ -142,6 +161,7 @@ app.whenReady().then(() => {
   state = config.mergeDefaults({ ...state, autostart: autostart.isEnabled() });
   registerIpc();
   createOverlayWindow();
+  createTray();
   screen.on('display-metrics-changed', syncOverlayBounds);
   screen.on('display-added', syncOverlayBounds);
   screen.on('display-removed', syncOverlayBounds);
