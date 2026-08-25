@@ -111,6 +111,16 @@ function registerIpc() {
   ipcMain.handle('config:get', () => state);
   ipcMain.handle('config:set', (_event, patch) => applyConfig(patch));
 
+  ipcMain.on('pet:activate', () => menuApi.activate());
+
+  ipcMain.on('pet:menu', () => {
+    buildMenu(state, menuApi).popup({ window: overlayWindow });
+  });
+
+  ipcMain.on('settings:close', () => {
+    if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.close();
+  });
+
   ipcMain.on('overlay:set-interactive', (_event, interactive) => {
     if (!overlayWindow || overlayWindow.isDestroyed()) return;
     overlayWindow.setIgnoreMouseEvents(!interactive, { forward: true });
