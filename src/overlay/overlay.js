@@ -15,3 +15,15 @@ function syncPets() {
   }
   pets.forEach((pet, index) => pet.engine.configure(wanted[index]));
 }
+
+let lastTime = 0;
+
+function loop(time) {
+  const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+  lastTime = time;
+  for (const pet of pets) {
+    if (!config.paused) pet.engine.update(dt);
+    pet.render(config.paused ? 0 : dt);
+  }
+  requestAnimationFrame(loop);
+}
