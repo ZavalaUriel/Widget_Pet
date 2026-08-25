@@ -63,7 +63,13 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
 
+function registerIpc() {
+  ipcMain.handle('config:get', () => state);
+  ipcMain.handle('config:set', (_event, patch) => applyConfig(patch));
+}
+
 app.whenReady().then(() => {
+  registerIpc();
   createOverlayWindow();
   screen.on('display-metrics-changed', syncOverlayBounds);
   screen.on('display-added', syncOverlayBounds);
