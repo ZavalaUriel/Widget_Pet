@@ -1,4 +1,7 @@
-// Motor de la mascota: física y máquina de estados, sin tocar el DOM.
+'use strict';
+
+// Motor de la mascota: física y máquina de estados. Vive en el proceso principal,
+// que es quien mueve la ventana de cada mascota por la pantalla.
 const GRAVITY = 1400; // px/s²
 const WALK_SPEED = 46; // px/s a velocidad 1
 
@@ -132,3 +135,5 @@ class PetEngine {
     this.y = Math.min(Math.max(this.y, 0), this.groundY());
   }
 }
+
+module.exports = { PetEngine, GRAVITY, WALK_SPEED };
