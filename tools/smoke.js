@@ -9,6 +9,9 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 
 const { DEFAULTS } = require('../src/main/config');
+const { pointInRects } = require('../src/main/hittest');
+
+let lastRects = [];
 
 const calls = [];
 const failures = [];
@@ -33,13 +36,12 @@ async function run(win) {
   const cx = Math.round(start.x + start.size / 2);
   const cy = Math.round(start.y + start.size / 2);
 
-  send('mouseMove', 2, 2);
-  await wait(120);
-  check('el overlay deja pasar los clics fuera de la mascota', !calls.includes('interactive:true'));
-
-  send('mouseMove', cx, cy);
-  await wait(120);
-  check('el overlay captura el ratón sobre la mascota', calls.includes('interactive:true'));
+  check('el renderer informa de un rectángulo por mascota', lastRects.length === 1);
+  check(
+    'el overlay deja pasar los clics fuera de la mascota',
+    !pointInRects({ x: 2, y: 2 }, lastRects)
+  );
+  check('el overlay captura el ratón sobre la mascota', pointInRects({ x: cx, y: cy }, lastRects));
 
   send('mouseDown', cx, cy);
   send('mouseUp', cx, cy);
@@ -56,12 +58,14 @@ async function run(win) {
   await wait(150);
   const dragging = await petState();
   check('arrastrar cambia al estado drag', dragging.state === 'drag');
+  check('el arrastre retiene el ratón', calls.includes('lock:true'));
   check('la mascota sigue al cursor', Math.abs(dragging.x - before.x - 60) < 1.5);
 
   send('mouseUp', dx + 60, dy - 40, 'left', ['leftButtonDown']);
   await wait(1500);
   const dropped = await petState();
   check('al soltarla vuelve al suelo', Math.abs(dropped.y - dropped.ground) < 1);
+  check('al soltarla se libera el ratón', calls.includes('lock:false'));
 
   const mx = Math.round(dropped.x + start.size / 2);
   const my = Math.round(dropped.y + start.size / 2);
@@ -75,7 +79,10 @@ async function run(win) {
 app.whenReady().then(async () => {
   ipcMain.handle('config:get', () => DEFAULTS);
   ipcMain.handle('config:set', () => DEFAULTS);
-  ipcMain.on('overlay:set-interactive', (_e, value) => calls.push(`interactive:${value}`));
+  ipcMain.on('overlay:rects', (_e, rects) => {
+    lastRects = rects;
+  });
+  ipcMain.on('overlay:lock-capture', (_e, locked) => calls.push(`lock:${locked}`));
   ipcMain.on('pet:activate', () => calls.push('activate'));
   ipcMain.on('pet:menu', () => calls.push('menu'));
 
