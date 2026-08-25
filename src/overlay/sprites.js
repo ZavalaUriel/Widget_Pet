@@ -16,3 +16,14 @@ const PET_TYPES = {
 function frameUrl(type, frame) {
   return `../../assets/pets/${type}/${frame}.svg`;
 }
+
+function preloadPet(type) {
+  const pet = PET_TYPES[type];
+  if (!pet) return;
+  for (const state of Object.values(pet.states)) {
+    for (const frame of state.frames) {
+      const img = new Image();
+      img.src = frameUrl(type, frame);
+    }
+  }
+}
