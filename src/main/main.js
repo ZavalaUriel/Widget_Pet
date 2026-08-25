@@ -43,6 +43,10 @@ function syncOverlayBounds() {
   overlayWindow.setBounds(screen.getPrimaryDisplay().workArea);
 }
 
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+}
+
 app.whenReady().then(() => {
   createOverlayWindow();
   screen.on('display-metrics-changed', syncOverlayBounds);
