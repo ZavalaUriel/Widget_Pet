@@ -20,6 +20,30 @@ class PetEngine {
     return this.bounds.height - this.size;
   }
 
+  // Elige el siguiente comportamiento cuando se agota el temporizador.
+  pickNextState() {
+    const roll = Math.random();
+    if (this.state === 'walk') {
+      if (roll < 0.55) {
+        this.facing = -this.facing;
+        this.setState('walk');
+      } else if (roll < 0.9) {
+        this.setState('idle');
+      } else {
+        this.setState('sleep', 6 + Math.random() * 10);
+      }
+      return;
+    }
+    if (roll < 0.7) {
+      this.facing = Math.random() < 0.5 ? -1 : 1;
+      this.setState('walk', 2 + Math.random() * 5);
+    } else if (roll < 0.92) {
+      this.setState('idle');
+    } else {
+      this.setState('sleep', 6 + Math.random() * 10);
+    }
+  }
+
   setState(state, duration) {
     this.state = state;
     this.stateTime = duration != null ? duration : 1 + Math.random() * 3;
