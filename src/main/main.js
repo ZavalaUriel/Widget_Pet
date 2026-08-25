@@ -9,6 +9,7 @@ const autostart = require('./autostart');
 const { buildMenu } = require('./menu');
 
 let overlayWindow = null;
+let isQuitting = false;
 let state = config.readConfig();
 
 function applyConfig(patch) {
@@ -92,6 +93,19 @@ function openSettings() {
   });
   return settingsWindow;
 }
+
+const menuApi = {
+  activate: () => actions.runClickAction(state.clickAction),
+  openSettings,
+  addPet: () => applyConfig({ pets: [...state.pets, { ...state.pets[0] }] }),
+  removePet: () => applyConfig({ pets: state.pets.slice(0, -1) }),
+  setPaused: (paused) => applyConfig({ paused }),
+  setAutostart: (enabled) => applyConfig({ autostart: autostart.setEnabled(enabled) }),
+  quit: () => {
+    isQuitting = true;
+    app.quit();
+  }
+};
 
 function registerIpc() {
   ipcMain.handle('config:get', () => state);
