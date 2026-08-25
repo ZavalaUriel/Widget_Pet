@@ -4,6 +4,9 @@ const { app, BrowserWindow, ipcMain, screen } = require('electron');
 const path = require('path');
 
 const config = require('./config');
+const actions = require('./actions');
+const autostart = require('./autostart');
+const { buildMenu } = require('./menu');
 
 let overlayWindow = null;
 let state = config.readConfig();
