@@ -81,6 +81,31 @@ function createOverlayWindow() {
   return overlayWindow;
 }
 
+const CURSOR_POLL_MS = 60;
+
+function setInteractive(next) {
+  if (next === interactive) return;
+  interactive = next;
+  overlayWindow.setIgnoreMouseEvents(!next, { forward: true });
+}
+
+function pollCursor() {
+  if (!overlayWindow || overlayWindow.isDestroyed()) return;
+  if (captureLocked) {
+    setInteractive(true);
+    return;
+  }
+  const cursor = screen.getCursorScreenPoint();
+  const bounds = overlayWindow.getBounds();
+  const local = { x: cursor.x - bounds.x, y: cursor.y - bounds.y };
+  setInteractive(pointInRects(local, petRects));
+}
+
+function startCursorPolling() {
+  if (cursorTimer) clearInterval(cursorTimer);
+  cursorTimer = setInterval(pollCursor, CURSOR_POLL_MS);
+}
+
 function syncOverlayBounds() {
   if (!overlayWindow || overlayWindow.isDestroyed()) return;
   overlayWindow.setBounds(targetDisplay().workArea);
@@ -186,6 +211,7 @@ app.whenReady().then(() => {
   state = config.mergeDefaults({ ...state, autostart: autostart.isEnabled() });
   registerIpc();
   createOverlayWindow();
+  startCursorPolling();
   createTray();
   screen.on('display-metrics-changed', syncOverlayBounds);
   screen.on('display-added', syncOverlayBounds);
