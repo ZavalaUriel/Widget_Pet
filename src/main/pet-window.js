@@ -64,6 +64,27 @@ class PetWindow {
     });
   }
 
+  tick(dt) {
+    const before = this.engine.state;
+    this.engine.update(dt);
+    this.syncBounds();
+    if (this.engine.state !== before || this.engine.facing !== this.lastFacing) {
+      this.lastFacing = this.engine.facing;
+      this.sendState();
+    }
+  }
+
+  configure(spec, workArea) {
+    this.spec = { ...this.spec, ...spec };
+    if (workArea) {
+      this.workArea = workArea;
+      this.engine.resize({ width: workArea.width, height: workArea.height });
+    }
+    this.engine.configure(this.spec);
+    this.syncBounds();
+    this.sendState();
+  }
+
   get id() {
     return this.window.webContents.id;
   }
