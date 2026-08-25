@@ -115,8 +115,31 @@ function buildActions() {
   form.appendChild(actions);
 }
 
+async function buildDisplay() {
+  const displays = await window.widgetPet.listDisplays();
+  if (displays.length < 2) return; // con una sola pantalla el control sobra
+  const select = document.createElement('select');
+  select.id = 'display';
+  const auto = document.createElement('option');
+  auto.value = '';
+  auto.textContent = 'Pantalla principal';
+  select.appendChild(auto);
+  for (const display of displays) {
+    const option = document.createElement('option');
+    option.value = String(display.index);
+    option.textContent = display.label;
+    select.appendChild(option);
+  }
+  select.value = config.display == null ? '' : String(config.display);
+  select.addEventListener('change', () =>
+    save({ display: select.value === '' ? null : Number(select.value) })
+  );
+  row('Pantalla', select);
+}
+
 async function start() {
   config = await window.widgetPet.getConfig();
+  await buildDisplay();
   buildCount();
   buildSize();
   buildSpeed();
