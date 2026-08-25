@@ -5,6 +5,10 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('widgetPet', {
   getConfig: () => ipcRenderer.invoke('config:get'),
   setConfig: (patch) => ipcRenderer.invoke('config:set', patch),
+  setInteractive: (interactive) => ipcRenderer.send('overlay:set-interactive', interactive),
+  activate: () => ipcRenderer.send('pet:activate'),
+  showMenu: () => ipcRenderer.send('pet:menu'),
+  closeSettings: () => ipcRenderer.send('settings:close'),
   onConfig: (callback) => {
     const listener = (_event, config) => callback(config);
     ipcRenderer.on('config:changed', listener);
