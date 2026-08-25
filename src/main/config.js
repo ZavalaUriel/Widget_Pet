@@ -18,5 +18,14 @@ const DEFAULTS = {
   autostart: false
 };
 
+function mergeDefaults(raw) {
+  const merged = { ...DEFAULTS, ...(raw || {}) };
+  merged.clickAction = { ...DEFAULTS.clickAction, ...(raw && raw.clickAction) };
+  if (!Array.isArray(merged.pets) || merged.pets.length === 0) {
+    merged.pets = DEFAULTS.pets.map((pet) => ({ ...pet }));
+  }
+  merged.pets = merged.pets.map((pet) => ({ ...DEFAULTS.pets[0], ...pet }));
+  return merged;
+}
 module.exports = { CONFIG_DIR, CONFIG_FILE, DEFAULTS };
 
