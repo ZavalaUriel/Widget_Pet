@@ -28,14 +28,6 @@ function loop(time) {
   requestAnimationFrame(loop);
 }
 
-let interactive = false;
-
-function setInteractive(next) {
-  if (next === interactive) return;
-  interactive = next;
-  window.widgetPet.setInteractive(next);
-}
-
 function petAt(x, y) {
   // De arriba a abajo: gana la última dibujada.
   for (let i = pets.length - 1; i >= 0; i -= 1) {
@@ -65,29 +57,31 @@ function releasePress() {
   if (!pressed) return;
   const stale = pressed;
   pressed = null;
-  if (stale.dragging) stale.pet.engine.endDrag();
+  if (stale.dragging) {
+    stale.pet.engine.endDrag();
+    window.widgetPet.lockCapture(false);
+  }
 }
 
 function onMouseMove(event) {
-  if (pressed && (event.buttons & 1) === 0) {
+  if (!pressed) return;
+  if ((event.buttons & 1) === 0) {
     // El mouseup puede perderse si se suelta fuera del overlay: sin esto la
     // mascota se quedaría pegada al cursor para siempre.
     releasePress();
     return;
   }
-  if (pressed) {
-    const dx = event.clientX - pressed.startX;
-    const dy = event.clientY - pressed.startY;
-    if (!pressed.dragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
-      pressed.dragging = true;
-      pressed.pet.engine.beginDrag();
-    }
-    if (pressed.dragging) {
-      pressed.pet.engine.dragTo(event.clientX - pressed.offsetX, event.clientY - pressed.offsetY);
-    }
-    return;
+  const dx = event.clientX - pressed.startX;
+  const dy = event.clientY - pressed.startY;
+  if (!pressed.dragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+    pressed.dragging = true;
+    pressed.pet.engine.beginDrag();
+    // Mientras dure el arrastre el overlay retiene el ratón.
+    window.widgetPet.lockCapture(true);
   }
-  setInteractive(Boolean(petAt(event.clientX, event.clientY)));
+  if (pressed.dragging) {
+    pressed.pet.engine.dragTo(event.clientX - pressed.offsetX, event.clientY - pressed.offsetY);
+  }
 }
 
 function onMouseUp(event) {
@@ -96,6 +90,7 @@ function onMouseUp(event) {
   pressed = null;
   if (dragging) {
     pet.engine.endDrag();
+    window.widgetPet.lockCapture(false);
     return;
   }
   pet.engine.wave();
