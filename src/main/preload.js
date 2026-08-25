@@ -7,10 +7,13 @@ contextBridge.exposeInMainWorld('widgetPet', {
   getConfig: () => ipcRenderer.invoke('config:get'),
   setConfig: (patch) => ipcRenderer.invoke('config:set', patch),
   listDisplays: () => ipcRenderer.invoke('displays:list'),
-  reportRects: (rects) => ipcRenderer.send('overlay:rects', rects),
-  lockCapture: (locked) => ipcRenderer.send('overlay:lock-capture', locked),
-  activate: () => ipcRenderer.send('pet:activate'),
-  showMenu: () => ipcRenderer.send('pet:menu'),
+  petInput: (event) => ipcRenderer.send('pet:input', event),
+  requestPetState: () => ipcRenderer.send('pet:request-state'),
+  onPetState: (callback) => {
+    const listener = (_event, state) => callback(state);
+    ipcRenderer.on('pet:state', listener);
+    return () => ipcRenderer.removeListener('pet:state', listener);
+  },
   closeSettings: () => ipcRenderer.send('settings:close'),
   onConfig: (callback) => {
     const listener = (_event, config) => callback(config);
